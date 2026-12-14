@@ -1,0 +1,472 @@
+<!-- Screen 2: telemetry evaluator view; one half of a dual-screen demo. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screen 2 · OS Telemetry</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2d;--line:#29384e;--text:#edf4ff;--muted:#9aabc2;--blue:#1687e8;--cyan:#43c9f5}
+*{box-sizing:border-box;max-width:100%}
+body{max-width:100%;overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);font-family:system-ui, -apple-system, "Segoe UI", sans-serif}
+header{padding:22px 4%;background:#0e1728;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:25px} header p{margin:7px 0 0;color:var(--muted)}
+main{max-width:1200px;margin:26px auto;padding:0 18px;display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px}
+h2{font-size:19px;margin:0 0 18px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;color:#bdcce0;font-weight:700}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #35455d;background:#0c1627;color:var(--text);font-size:15px}
+input::placeholder{color:#71829a}
+.actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#26354a;color:var(--text)}.success{background:#087f69;color:white}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input{flex:1;min-width:190px}.toolbar select{max-width:220px}
+.group{border:1px solid var(--line);border-radius:10px;margin-top:14px;overflow:hidden}
+.group h3{font-size:14px;margin:0;padding:12px 14px;background:#17243a;color:var(--cyan)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:700}td{color:#e1eafa}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.certificate-list{display:grid;gap:10px}
+.certificate-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#0c1627}
+.certificate-person{min-width:0}.certificate-person strong{display:block;overflow-wrap:anywhere}.certificate-person span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.certificate-row button{flex-shrink:0}
+.certificate-empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:9px}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.button-row select{width:auto;min-width:150px}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));gap:12px;margin:16px 0}
+.metric{padding:14px;border:1px solid var(--line);border-radius:10px;background:#0c1627}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:22px;margin-top:6px}
+.telemetry-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;align-items:start}
+.chart-box,.frames-box,.log-box{border:1px solid var(--line);border-radius:10px;padding:14px;background:#0c1627}.chart-box h3,.frames-box h3,.log-box h3{font-size:14px;margin:0 0 12px}.chart-box canvas{width:100%;height:180px;display:block}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.frame{min-height:56px;padding:8px;border:1px solid #35455d;border-radius:7px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.frame.used{background:#112a42;border-color:#1687e8;color:#dceeff}.frame b{display:block;color:var(--cyan);margin-bottom:4px}
+.log-list{list-style:none;padding:0;margin:0;display:grid;gap:7px;max-height:190px;overflow:auto}.log-list li{font:12px/1.45 Consolas,monospace;color:#bdcce0;border-bottom:1px solid var(--line);padding-bottom:6px}.status-line{color:var(--muted);font-size:12px;margin-top:10px}
+.lookup-result{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:9px;background:#0c1627}.lookup-result.error{border-color:#a94b57;color:#ffd6db}.lookup-result strong{color:var(--cyan)}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}.modal-box{background:white;color:#172033;width:min(850px,100%);padding:34px;border-radius:8px}
+.certificate{border:8px double #bd9b4a;padding:35px;text-align:center;min-height:470px;display:flex;flex-direction:column;justify-content:center}
+.certificate .event{letter-spacing:3px;font-size:13px;color:#82672c;font-weight:bold}
+.certificate h2{font-family:Georgia,serif;font-size:36px;color:#20304a;margin:18px 0}
+.certificate .name{font-family:Georgia,serif;font-size:30px;color:#98752e;border-bottom:1px solid #c9b47b;padding:12px;margin:8px auto;min-width:60%}
+.certificate p{line-height:1.7;color:#46546a}
+.cert-meta{font-size:13px;color:#46546a;margin-top:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+@media(max-width:650px){form{grid-template-columns:1fr}.field.full,.actions{grid-column:1}.actions{flex-wrap:wrap}h1{font-size:21px}.card{padding:16px}}
+@media(max-width:420px){.certificate-row{align-items:flex-start;flex-direction:column}.certificate-row button{width:100%}}
+@media(max-width:760px){.telemetry-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{body{background:white}.modal{display:flex!important;position:static;background:white;padding:0}.modal-box{width:100%;padding:0;box-shadow:none}.modal-actions{display:none}.certificate{min-height:180mm}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Screen 2 · OS Telemetry</h1>
+  <p>Group 3 Dynamic Registration &amp; Result Lookups</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Demo Mode & Result Lookup</h2>
+    <div class="button-row">
+      <label for="demoSize">Simulated runners</label>
+      <select id="demoSize"><option value="100">100 runners</option><option value="250" selected>250 runners</option><option value="500">500 runners</option></select>
+      <button id="loadDemo" class="primary" type="button">Load Demo Data</button>
+    </div>
+    <p class="note">Loads simulated participants and finish results locally. Loading demo data replaces the current in-page registrations.</p>
+    <div class="button-row" style="margin-top:16px">
+      <label for="lookupMatric">Instant result lookup</label>
+      <input id="lookupMatric" maxlength="8" placeholder="Enter matric, e.g. AB123456" aria-label="Matric number to look up">
+      <button id="lookupButton" class="success" type="button">Find Runner</button>
+    </div>
+    <div id="lookupResult" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="telemetryHeading">
+    <h2 id="telemetryHeading">Screen 2 · OS Memory Telemetry</h2>
+    <div class="button-row">
+      <button id="stressButton" class="primary" type="button">Halve RAM + Run Peak Queries</button>
+      <button id="restoreRam" class="secondary" type="button">Restore RAM</button>
+      <span class="status-line" id="stressStatus">Ready · 8 RAM frames available</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span>RAM capacity</span><strong id="ramMetric">8 / 8</strong></div>
+      <div class="metric"><span>Page hits</span><strong id="hitMetric">0</strong></div>
+      <div class="metric"><span>Page faults</span><strong id="faultMetric">0</strong></div>
+      <div class="metric"><span>LRU evictions</span><strong id="evictionMetric">0</strong></div>
+      <div class="metric"><span>Fault rate</span><strong id="rateMetric">0%</strong></div>
+      <div class="metric"><span>Queries processed</span><strong id="queryMetric">0</strong></div>
+    </div>
+    <div class="telemetry-grid">
+      <div class="chart-box"><h3>Page faults · last 50 queries</h3><canvas id="faultChart" height="180" aria-label="Page fault graph"></canvas></div>
+      <div class="frames-box"><h3>Physical RAM frames · LRU</h3><div id="frameGrid" class="frames"></div><div id="frameStatus" class="status-line">0 occupied · 8 free</div><div class="status-line">Pages are groups of 10 runner records. A fault replaces the least recently used page.</div></div>
+    </div>
+    <div class="log-box" style="margin-top:16px"><h3>Live system log</h3><ul id="systemLog" class="log-list" aria-live="polite"></ul><div class="status-line">Workload uses one serialized browser worker; duplicate matric checks run before a registration is accepted.</div></div>
+  </section>
+
+  
+
+  
+
+  
+</main>
+
+
+
+<script>
+const registrations = [];
+const form = document.getElementById('registrationForm');
+const groupsEl = document.getElementById('groups');
+const FRAME_CAPACITY = 8;
+let frames = Array(FRAME_CAPACITY).fill(null);
+let pageFaults = 0;
+let lruEvictions = 0;
+let queryCount = 0;
+let clock = 0;
+let faultHistory = [];
+let systemLogs = [];
+let stressRunning = false;
+let certificateParticipant = null;
+
+function logEvent(message) {
+  const stamp = new Date().toLocaleTimeString();
+  systemLogs.unshift(`${stamp}  ${message}`);
+  systemLogs = systemLogs.slice(0, 12);
+  const list = document.getElementById('systemLog');
+  if (!list) return;
+  list.replaceChildren(...systemLogs.map(line => {
+    const item = document.createElement('li');
+    item.textContent = line;
+    return item;
+  }));
+  list.scrollTop = 0;
+}
+
+function pageFor(participant) {
+  const index = registrations.indexOf(participant);
+  return index < 0 ? 'manual' : `RUNNERS-${Math.floor(index / 10) + 1}`;
+}
+
+function accessPage(participant, source = 'lookup') {
+  const page = pageFor(participant);
+  const resident = frames.find(frame => frame && frame.page === page);
+  const wasFault = !resident;
+  clock += 1;
+  queryCount += 1;
+
+  if (resident) {
+    resident.lastUsed = clock;
+    resident.hits += 1;
+    logEvent(`PAGE HIT · ${page} · ${source}`);
+  } else {
+    pageFaults += 1;
+    const emptyIndex = frames.findIndex(frame => frame === null);
+    const targetIndex = emptyIndex >= 0 ? emptyIndex : frames.reduce((lru, frame, index, all) =>
+      frame.lastUsed < all[lru].lastUsed ? index : lru, 0);
+    const evicted = frames[targetIndex];
+    if (evicted) lruEvictions += 1;
+    frames[targetIndex] = {page, lastUsed: clock, hits: 0};
+    logEvent(`PAGE FAULT · ${page} loaded${evicted ? ` · LRU replaced ${evicted.page}` : ''} · ${source}`);
+  }
+
+  faultHistory.push(wasFault ? 1 : 0);
+  faultHistory = faultHistory.slice(-50);
+  renderTelemetry();
+  return {page, wasFault};
+}
+
+function renderTelemetry() {
+  if (!document.getElementById('frameGrid')) return;
+  const usedFrames = frames.filter(Boolean).length;
+  document.getElementById('ramMetric').textContent = `${frames.length} / ${FRAME_CAPACITY}`;
+  document.getElementById('frameStatus').textContent = `${usedFrames} occupied · ${frames.length - usedFrames} free`;
+  document.getElementById('hitMetric').textContent = (queryCount - pageFaults).toLocaleString();
+  document.getElementById('faultMetric').textContent = pageFaults.toLocaleString();
+  document.getElementById('evictionMetric').textContent = lruEvictions.toLocaleString();
+  document.getElementById('rateMetric').textContent = `${queryCount ? (pageFaults / queryCount * 100).toFixed(1) : '0.0'}%`;
+  document.getElementById('queryMetric').textContent = queryCount.toLocaleString();
+  const frameGrid = document.getElementById('frameGrid');
+  frameGrid.replaceChildren(...frames.map((frame, index) => {
+    const cell = document.createElement('div');
+    cell.className = `frame${frame ? ' used' : ''}`;
+    cell.innerHTML = `<b>Frame ${index + 1}</b>`;
+    cell.append(document.createTextNode(frame ? `${frame.page} · ${frame.hits} hits` : 'Free'));
+    cell.title = frame ? `Last used at query ${frame.lastUsed}` : 'Available RAM frame';
+    return cell;
+  }));
+  drawFaultChart();
+}
+
+function drawFaultChart() {
+  const canvas = document.getElementById('faultChart');
+  if (!canvas) return;
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 600;
+  const height = 180;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = '#29384e';
+  ctx.lineWidth = 1;
+  for (let y = 20; y < height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(32, y); ctx.lineTo(width - 8, y); ctx.stroke();
+  }
+  ctx.fillStyle = '#9aabc2';
+  ctx.font = '11px Arial';
+  ctx.fillText('Fault', 4, 16);
+  ctx.fillText('0', 17, height - 8);
+  if (!faultHistory.length) {
+    ctx.fillText('Run a lookup or the peak query test to plot page faults.', 42, 94);
+    return;
+  }
+  const plotWidth = width - 44;
+  const step = plotWidth / Math.max(faultHistory.length - 1, 1);
+  ctx.strokeStyle = '#43c9f5';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  faultHistory.forEach((fault, index) => {
+    const x = 36 + index * step;
+    const y = fault ? 34 : height - 24;
+    index ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = '#43c9f5';
+  faultHistory.forEach((fault, index) => {
+    if (!fault) return;
+    ctx.beginPath(); ctx.arc(36 + index * step, 34, 3, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#9aabc2';
+  ctx.fillText(`${faultHistory.length} recent queries`, 38, height - 5);
+}
+
+function resetMemory() {
+  frames = Array(FRAME_CAPACITY).fill(null);
+  pageFaults = 0;
+  lruEvictions = 0;
+  queryCount = 0;
+  clock = 0;
+  faultHistory = [];
+  document.getElementById('stressStatus').textContent = `Ready · ${frames.length} RAM frames available`;
+  renderTelemetry();
+}
+
+function renderCertificates() {
+  const list = document.getElementById('certificateList');
+  if (!list) return;
+  document.getElementById('certificateCount').textContent = `(${registrations.length})`;
+  list.innerHTML = '';
+  if (!registrations.length) {
+    const empty = document.createElement('div');
+    empty.className = 'certificate-empty';
+    empty.textContent = 'Certificates will appear here after participants register.';
+    list.appendChild(empty);
+    return;
+  }
+  registrations.forEach(participant => {
+    const row = document.createElement('div'); row.className = 'certificate-row';
+    const details = document.createElement('div'); details.className = 'certificate-person';
+    const name = document.createElement('strong'); name.textContent = participant.name;
+    const meta = document.createElement('span'); meta.textContent = `${participant.matric} · ${participant.category}`;
+    details.append(name, meta);
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'primary'; button.textContent = 'View / Print';
+    button.addEventListener('click', () => openCertificate(participant));
+    row.append(details, button); list.appendChild(row);
+  });
+}
+
+function renderRegistrations() {
+  if (!groupsEl) return;
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  const genderFilter = document.getElementById('genderFilter').value;
+  const categoryFilter = document.getElementById('categoryFilter').value;
+  const filtered = registrations.filter(p =>
+    (!genderFilter || p.gender === genderFilter) && (!categoryFilter || p.category === categoryFilter) &&
+    (!search || p.name.toLowerCase().includes(search) || p.matric.toLowerCase().includes(search))
+  );
+  document.getElementById('count').textContent = `(${registrations.length})`;
+  groupsEl.innerHTML = '';
+  ['Female', 'Male'].forEach(gender => ['Time-based (2hrs)', '5K Fun Run'].forEach(category => {
+    const people = filtered.filter(p => p.gender === gender && p.category === category);
+    const group = document.createElement('section'); group.className = 'group';
+    const heading = document.createElement('h3'); heading.textContent = `${gender} — ${category} (${people.length})`; group.appendChild(heading);
+    if (people.length) {
+      const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr><th>Full Name</th><th>Matric Number</th><th>Gender</th><th>Race Category</th><th>Email Address</th><th>Finish Time</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      people.forEach(p => {
+        const tr = document.createElement('tr');
+        [p.name, p.matric, p.gender, p.category, p.email, p.finishTime || '—'].forEach(value => {
+          const td = document.createElement('td'); td.textContent = value; tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody); wrap.appendChild(table); group.appendChild(wrap);
+    } else { const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'No registrations'; group.appendChild(empty); }
+    groupsEl.appendChild(group);
+  }));
+}
+
+function openCertificate(p) {
+  certificateParticipant = p;
+  document.getElementById('certName').textContent = p.name;
+  document.getElementById('certDetails').textContent = `Matric Number: ${p.matric}  |  Gender: ${p.gender}  |  Category: ${p.category}`;
+  document.getElementById('certificateModal').classList.add('show');
+}
+
+function commitParticipant(participant) {
+  const normalized = participant.matric.trim().toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{6}$/.test(normalized)) return {ok: false, reason: 'Matric number must contain 2 letters followed by 6 numbers.'};
+  if (registrations.some(person => person.matric === normalized)) return {ok: false, reason: `Duplicate matric number blocked: ${normalized}`};
+  participant.matric = normalized;
+  registrations.push(participant);
+  return {ok: true};
+}
+
+if (form) form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const participant = {
+    name: document.getElementById('fullName').value.trim(),
+    matric: document.getElementById('matric').value.trim(),
+    gender: document.getElementById('gender').value,
+    category: document.getElementById('category').value,
+    email: document.getElementById('email').value.trim(),
+    finishTime: 'Pending'
+  };
+  const result = commitParticipant(participant);
+  if (!result.ok) { logEvent(result.reason); alert(result.reason); return; }
+  form.reset(); renderRegistrations(); renderCertificates(); logEvent(`Registration accepted · ${participant.matric}`); openCertificate(participant);
+});
+
+function seededMatric(index) { return `RN${String(index + 1).padStart(6, '0')}`; }
+function seededTime(index) {
+  const seconds = 20 * 60 + (index * 37 % (2 * 60 * 60));
+  return `${String(Math.floor(seconds / 3600)).padStart(2, '0')}:${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+const loadDemoButton = document.getElementById('loadDemo');
+if (loadDemoButton) loadDemoButton.addEventListener('click', () => {
+  const size = Number(document.getElementById('demoSize').value);
+  registrations.length = 0;
+  const firstNames = ['Aina','Amir','Chen','Danish','Farah','Haziq','Mei','Nadia','Ravi','Sofia'];
+  const lastNames = ['Abdullah','Chong','Ismail','Kumar','Lim','Rahman','Tan','Yap','Zainal','Lee'];
+  for (let i = 0; i < size; i += 1) {
+    registrations.push({
+      name: `${firstNames[i % firstNames.length]} ${lastNames[Math.floor(i / firstNames.length) % lastNames.length]} ${String(i + 1).padStart(3, '0')}`,
+      matric: seededMatric(i), gender: i % 2 ? 'Male' : 'Female',
+      category: i % 3 ? '5K Fun Run' : 'Time-based (2hrs)',
+      email: `runner${i + 1}@example.test`, finishTime: seededTime(i)
+    });
+  }
+  ['search','genderFilter','categoryFilter'].forEach(id => { const control = document.getElementById(id); if (control) control.value = ''; });
+  document.getElementById('lookupResult').replaceChildren();
+  systemLogs = [];
+  document.getElementById('systemLog').replaceChildren();
+  resetMemory(); renderRegistrations(); renderCertificates();
+  logEvent(`DEMO MODE loaded ${size} runners and result records locally`);
+  document.getElementById('stressStatus').textContent = `Demo ready · ${size} runners · ${frames.length} RAM frames`;
+});
+
+function lookupRunner() {
+  const matric = document.getElementById('lookupMatric').value.trim().toUpperCase();
+  const target = document.getElementById('lookupResult');
+  target.className = 'lookup-result'; target.replaceChildren();
+  if (!/^[A-Z]{2}[0-9]{6}$/.test(matric)) {
+    target.classList.add('error'); target.textContent = 'Enter a matric number with 2 letters and 6 numbers.'; return;
+  }
+  const participant = registrations.find(person => person.matric === matric);
+  if (!participant) {
+    target.classList.add('error'); target.textContent = `No runner found for ${matric}.`;
+    logEvent(`LOOKUP MISS · ${matric}`); return;
+  }
+  const access = accessPage(participant, 'result lookup');
+  const name = document.createElement('strong'); name.textContent = participant.name;
+  target.append(name, document.createElement('br'), document.createTextNode(`Matric: ${participant.matric} · Category: ${participant.category}`), document.createElement('br'), document.createTextNode(`Finish time: ${participant.finishTime || 'Pending'}`), document.createElement('br'), document.createTextNode(`Memory: ${access.page} · ${access.wasFault ? 'page fault' : 'page hit'}`));
+  logEvent(`LOOKUP ${access.wasFault ? 'FAULT' : 'HIT'} · ${matric} · ${access.page}`);
+}
+const lookupButton = document.getElementById('lookupButton');
+if (lookupButton) lookupButton.addEventListener('click', lookupRunner);
+const lookupMatric = document.getElementById('lookupMatric');
+if (lookupMatric) lookupMatric.addEventListener('keydown', event => { if (event.key === 'Enter') lookupRunner(); });
+
+const stressButton = document.getElementById('stressButton');
+if (stressButton) stressButton.addEventListener('click', () => {
+  if (stressRunning) return;
+  if (!registrations.length) { document.getElementById('stressStatus').textContent = 'Load demo data before running the stress test.'; return; }
+  stressRunning = true;
+  const reducedCapacity = Math.max(1, Math.floor(FRAME_CAPACITY / 2));
+  frames = frames.filter(Boolean).sort((a, b) => b.lastUsed - a.lastUsed).slice(0, reducedCapacity);
+  while (frames.length < reducedCapacity) frames.push(null);
+  document.getElementById('stressButton').disabled = true;
+  document.getElementById('stressStatus').textContent = `Chaos test running · ${reducedCapacity} frames · 160 queued lookups`;
+  logEvent(`CHAOS TEST · RAM frame allocation reduced from ${FRAME_CAPACITY} to ${reducedCapacity}`);
+  renderTelemetry();
+  let completed = 0;
+  const startQueries = queryCount;
+  const startFaults = pageFaults;
+  const startEvictions = lruEvictions;
+  const virtualPageCount = Math.ceil(registrations.length / 10);
+  const distinctPageScan = Math.min(25, virtualPageCount);
+  const hotPagePattern = [0,1,2,3,0,1,4,0,1,2,3,4];
+  const runBatch = () => {
+    const end = Math.min(completed + 8, 160);
+    for (; completed < end; completed += 1) {
+      const pageIndex = completed < distinctPageScan
+        ? completed
+        : hotPagePattern[(completed - distinctPageScan) % hotPagePattern.length] % virtualPageCount;
+      const firstRunner = pageIndex * 10;
+      const pageSize = Math.min(10, registrations.length - firstRunner);
+      const participant = registrations[firstRunner + ((completed * 7) % pageSize)];
+      accessPage(participant, 'peak queue');
+    }
+    document.getElementById('stressStatus').textContent = `Chaos test running · ${completed} / 160 queries processed`;
+    if (completed < 160) window.setTimeout(runBatch, 0);
+    else {
+      stressRunning = false; document.getElementById('stressButton').disabled = false;
+      document.getElementById('stressStatus').textContent = `Chaos test complete · ${pageFaults} faults / ${queryCount} queries · UI responsive`;
+      const runQueries = queryCount - startQueries;
+      const runFaults = pageFaults - startFaults;
+      const runHits = runQueries - runFaults;
+      const runEvictions = lruEvictions - startEvictions;
+      logEvent(`CHAOS TEST SUMMARY · ${runHits} hits · ${runFaults} faults · ${runEvictions} LRU evictions · UI responsive`);
+    }
+  };
+  window.setTimeout(runBatch, 0);
+});
+
+const restoreRamButton = document.getElementById('restoreRam');
+if (restoreRamButton) restoreRamButton.addEventListener('click', () => {
+  if (stressRunning) return;
+  frames = Array(FRAME_CAPACITY).fill(null);
+  document.getElementById('stressStatus').textContent = `RAM restored · ${frames.length} frames available`;
+  logEvent(`RAM restored to ${FRAME_CAPACITY} frames`); renderTelemetry();
+});
+
+const closeCertificateButton = document.getElementById('closeCertificate');
+if (closeCertificateButton) closeCertificateButton.addEventListener('click', () => document.getElementById('certificateModal').classList.remove('show'));
+const printCertificateButton = document.getElementById('printCertificate');
+if (printCertificateButton) printCertificateButton.addEventListener('click', () => window.print());
+['search','genderFilter','categoryFilter'].forEach(id => { const control = document.getElementById(id); if (control) control.addEventListener('input', renderRegistrations); });
+
+const exportCsvButton = document.getElementById('exportCsv');
+if (exportCsvButton) exportCsvButton.addEventListener('click', () => {
+  const headers = ['Full Name','Matric Number','Gender','Race Category','Email Address','Finish Time'];
+  const rows = registrations.map(p => [p.name,p.matric,p.gender,p.category,p.email,p.finishTime || 'Pending']);
+  const escapeCsv = value => `"${String(value).replace(/"/g,'""')}"`;
+  const csv = [headers,...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob); const link = document.createElement('a');
+  link.href = url; link.download = 'community-run-registrations.csv'; link.click(); URL.revokeObjectURL(url);
+});
+
+window.addEventListener('resize', drawFaultChart);
+renderRegistrations(); renderCertificates(); renderTelemetry();
+logEvent('System ready · browser-local registration store · LRU paging initialized');
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!-- Screen 1 · Public View · part of a dual-screen demo -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Run Registration</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2d;--line:#29384e;--text:#edf4ff;--muted:#9aabc2;--blue:#1687e8;--cyan:#43c9f5}
+*{box-sizing:border-box;max-width:100%}
+body{max-width:100%;overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);font-family:system-ui, -apple-system, "Segoe UI", sans-serif}
+header{padding:22px 4%;background:#0e1728;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:25px} header p{margin:7px 0 0;color:var(--muted)}
+main{max-width:1200px;margin:26px auto;padding:0 18px;display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px}
+h2{font-size:19px;margin:0 0 18px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;color:#bdcce0;font-weight:700}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #35455d;background:#0c1627;color:var(--text);font-size:15px}
+input::placeholder{color:#71829a}
+.actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#26354a;color:var(--text)}.success{background:#087f69;color:white}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input{flex:1;min-width:190px}.toolbar select{max-width:220px}
+.group{border:1px solid var(--line);border-radius:10px;margin-top:14px;overflow:hidden}
+.group h3{font-size:14px;margin:0;padding:12px 14px;background:#17243a;color:var(--cyan)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:700}td{color:#e1eafa}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.certificate-list{display:grid;gap:10px}
+.certificate-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#0c1627}
+.certificate-person{min-width:0}.certificate-person strong{display:block;overflow-wrap:anywhere}.certificate-person span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.certificate-row button{flex-shrink:0}
+.certificate-empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:9px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}.modal-box{background:white;color:#172033;width:min(850px,100%);padding:34px;border-radius:8px}
+.certificate{border:8px double #bd9b4a;padding:35px;text-align:center;min-height:470px;display:flex;flex-direction:column;justify-content:center}
+.certificate .event{letter-spacing:3px;font-size:13px;color:#82672c;font-weight:bold}
+.certificate h2{font-family:Georgia,serif;font-size:36px;color:#20304a;margin:18px 0}
+.certificate .name{font-family:Georgia,serif;font-size:30px;color:#98752e;border-bottom:1px solid #c9b47b;padding:12px;margin:8px auto;min-width:60%}
+.certificate p{line-height:1.7;color:#46546a}
+.cert-meta{font-size:13px;color:#46546a;margin-top:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+@media(max-width:650px){form{grid-template-columns:1fr}.field.full,.actions{grid-column:1}.actions{flex-wrap:wrap}h1{font-size:21px}.card{padding:16px}}
+@media(max-width:420px){.certificate-row{align-items:flex-start;flex-direction:column}.certificate-row button{width:100%}}
+@media print{body{background:white}.modal{display:flex!important;position:static;background:white;padding:0}.modal-box{width:100%;padding:0;box-shadow:none}.modal-actions{display:none}.certificate{min-height:180mm}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Community Run Registration</h1>
+  <p>Participant registration and certificates of participation</p>
+</header>
+<main>
+  
+
+  
+
+  <section class="card">
+    <h2>Registration</h2>
+    <form id="registrationForm">
+      <div class="field full">
+        <label for="fullName">Full Name *</label>
+        <input id="fullName" required maxlength="80" placeholder="Enter full name">
+      </div>
+      <div class="field">
+        <label for="matric">Matric Number *</label>
+        <input id="matric" required maxlength="8" minlength="8" pattern="[A-Za-z]{2}[0-9]{6}" placeholder="AB123456" title="Enter 2 letters followed by 6 numbers">
+      </div>
+      <div class="field">
+        <label for="gender">Gender *</label>
+        <select id="gender" required>
+          <option value="">Select gender</option><option>Female</option><option>Male</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="category">run Category *</label>
+        <select id="category" required>
+          <option value="">Select category</option>
+          <option>Time-based (2hrs)</option>
+          <option>5K Fun Run</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="email">Email Address *</label>
+        <input id="email" type="email" required placeholder="Enter email address">
+      </div>
+      <div class="actions">
+        <button type="reset" class="secondary">Clear</button>
+        <button type="submit" class="primary">Register Participant</button>
+      </div>
+    </form>
+    <div class="note">Matric number format: any 2 letters followed by 6 numbers (for example, AB123456).</div>
+  </section>
+
+  <section class="card">
+    <h2>Registration List <span id="count">(0)</span></h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search name or matric number">
+      <select id="genderFilter"><option value="">All genders</option><option>Female</option><option>Male</option></select>
+      <select id="categoryFilter" aria-label="run Category filter"><option value="">All categories</option><option>Time-based (2hrs)</option><option>5K Fun Run</option></select>
+      <button id="exportCsv" class="success" type="button">Export CSV</button>
+      <button id="loadSampleRunners" class="secondary" type="button">Load sample runners</button>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <section class="card" aria-labelledby="certificatesHeading">
+    <h2 id="certificatesHeading">Certificates <span id="certificateCount">(0)</span></h2>
+    <div id="certificateList" class="certificate-list" aria-live="polite">
+      <div class="certificate-empty">Certificates will appear here after participants register.</div>
+    </div>
+    <div class="note">Use View / Print to reopen a participant’s certificate.</div>
+  </section>
+</main>
+
+<div class="modal" id="certificateModal">
+  <div class="modal-box">
+    <div class="certificate">
+      <div class="event">COMMUNITY RUN</div>
+      <h2>Certificate of Participation</h2>
+      <p>This certificate is proudly presented to</p>
+      <div class="name" id="certName"></div>
+      <p>for participating in the Community Run.</p>
+      <div class="cert-meta" id="certDetails"></div>
+      <p style="margin-top:35px">Community Run Organising Committee</p>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="closeCertificate" type="button">Close</button>
+      <button class="primary" id="printCertificate" type="button">Print Certificate</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const registrations = [];
+const form = document.getElementById('registrationForm');
+const groupsEl = document.getElementById('groups');
+
+function renderCertificates() {
+  const list = document.getElementById('certificateList');
+  if (!list) return;
+  document.getElementById('certificateCount').textContent = '(' + registrations.length + ')';
+  list.innerHTML = '';
+  if (!registrations.length) {
+    const empty = document.createElement('div');
+    empty.className = 'certificate-empty';
+    empty.textContent = 'Certificates will appear here after participants register.';
+    list.appendChild(empty);
+    return;
+  }
+  registrations.forEach(participant => {
+    const row = document.createElement('div'); row.className = 'certificate-row';
+    const details = document.createElement('div'); details.className = 'certificate-person';
+    const name = document.createElement('strong'); name.textContent = participant.name;
+    const meta = document.createElement('span'); meta.textContent = participant.matric + ' · ' + participant.category;
+    details.append(name, meta);
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'primary'; button.textContent = 'View / Print';
+    button.addEventListener('click', () => openCertificate(participant));
+    row.append(details, button); list.appendChild(row);
+  });
+}
+
+function renderRegistrations() {
+  if (!groupsEl) return;
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  const genderFilter = document.getElementById('genderFilter').value;
+  const categoryFilter = document.getElementById('categoryFilter').value;
+  const filtered = registrations.filter(p =>
+    (!genderFilter || p.gender === genderFilter) && (!categoryFilter || p.category === categoryFilter) &&
+    (!search || p.name.toLowerCase().includes(search) || p.matric.toLowerCase().includes(search))
+  );
+  document.getElementById('count').textContent = '(' + registrations.length + ')';
+  groupsEl.innerHTML = '';
+  ['Female', 'Male'].forEach(gender => ['Time-based (2hrs)', '5K Fun Run'].forEach(category => {
+    const people = filtered.filter(p => p.gender === gender && p.category === category);
+    const group = document.createElement('section'); group.className = 'group';
+    const heading = document.createElement('h3'); heading.textContent = gender + ' — ' + category + ' (' + people.length + ')'; group.appendChild(heading);
+    if (people.length) {
+      const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr><th>Full Name</th><th>Matric Number</th><th>Gender</th><th>Race Category</th><th>Email Address</th><th>Finish Time</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      people.forEach(p => {
+        const tr = document.createElement('tr');
+        [p.name, p.matric, p.gender, p.category, p.email, p.finishTime || '—'].forEach(value => {
+          const td = document.createElement('td'); td.textContent = value; tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody); wrap.appendChild(table); group.appendChild(wrap);
+    } else {
+      const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'No registrations'; group.appendChild(empty);
+    }
+    groupsEl.appendChild(group);
+  }));
+}
+
+function openCertificate(p) {
+  document.getElementById('certName').textContent = p.name;
+  document.getElementById('certDetails').textContent = 'Matric Number: ' + p.matric + '  |  Gender: ' + p.gender + '  |  Category: ' + p.category;
+  document.getElementById('certificateModal').classList.add('show');
+}
+
+function commitParticipant(participant) {
+  const normalized = participant.matric.trim().toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{6}$/.test(normalized)) return {ok: false, reason: 'Matric number must contain 2 letters followed by 6 numbers.'};
+  if (registrations.some(person => person.matric === normalized)) return {ok: false, reason: 'This matric number is already registered.'};
+  participant.matric = normalized; registrations.push(participant); return {ok: true};
+}
+
+if (form) form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const participant = {
+    name: document.getElementById('fullName').value.trim(),
+    matric: document.getElementById('matric').value.trim(),
+    gender: document.getElementById('gender').value,
+    category: document.getElementById('category').value,
+    email: document.getElementById('email').value.trim(),
+    finishTime: 'Pending'
+  };
+  const result = commitParticipant(participant);
+  if (!result.ok) { alert(result.reason); return; }
+  form.reset(); renderRegistrations(); renderCertificates(); openCertificate(participant);
+});
+
+function seededMatric(index) { return 'RN' + String(index + 1).padStart(6, '0'); }
+function seededTime(index) {
+  const seconds = 20 * 60 + (index * 37 % (2 * 60 * 60));
+  return String(Math.floor(seconds / 3600)).padStart(2, '0') + ':' + String(Math.floor(seconds / 60) % 60).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function loadSampleRunners() {
+  registrations.length = 0;
+  const firstNames = ['Aina','Amir','Chen','Danish','Farah','Haziq','Mei','Nadia','Ravi','Sofia'];
+  const lastNames = ['Abdullah','Chong','Ismail','Kumar','Lim','Rahman','Tan','Yap','Zainal','Lee'];
+  for (let i = 0; i < 100; i += 1) {
+    registrations.push({
+      name: firstNames[i % firstNames.length] + ' ' + lastNames[Math.floor(i / firstNames.length) % lastNames.length] + ' ' + String(i + 1).padStart(3, '0'),
+      matric: seededMatric(i), gender: i % 2 ? 'Male' : 'Female',
+      category: i % 3 ? '5K Fun Run' : 'Time-based (2hrs)',
+      email: 'runner' + (i + 1) + '@example.test', finishTime: seededTime(i)
+    });
+  }
+  document.getElementById('search').value = '';
+  document.getElementById('genderFilter').value = '';
+  document.getElementById('categoryFilter').value = '';
+  renderRegistrations(); renderCertificates();
+}
+const loadSampleRunnersButton = document.getElementById('loadSampleRunners');
+if (loadSampleRunnersButton) loadSampleRunnersButton.addEventListener('click', loadSampleRunners);
+
+const closeCertificateButton = document.getElementById('closeCertificate');
+if (closeCertificateButton) closeCertificateButton.addEventListener('click', () => document.getElementById('certificateModal').classList.remove('show'));
+const printCertificateButton = document.getElementById('printCertificate');
+if (printCertificateButton) printCertificateButton.addEventListener('click', () => window.print());
+['search','genderFilter','categoryFilter'].forEach(id => { const control = document.getElementById(id); if (control) control.addEventListener('input', renderRegistrations); });
+
+const exportCsvButton = document.getElementById('exportCsv');
+if (exportCsvButton) exportCsvButton.addEventListener('click', () => {
+  const headers = ['Full Name','Matric Number','Gender','Race Category','Email Address','Finish Time'];
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  const genderFilter = document.getElementById('genderFilter').value;
+  const categoryFilter = document.getElementById('categoryFilter').value;
+  const visible = registrations.filter(p =>
+    (!genderFilter || p.gender === genderFilter) && (!categoryFilter || p.category === categoryFilter) &&
+    (!search || p.name.toLowerCase().includes(search) || p.matric.toLowerCase().includes(search))
+  );
+  const rows = visible.map(p => [p.name,p.matric,p.gender,p.category,p.email,p.finishTime || 'Pending']);
+  const escapeCsv = value => '"' + String(value).replace(/"/g,'""') + '"';
+  const csv = [headers,...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob); const link = document.createElement('a');
+  link.href = url; link.download = 'community-run-registrations.csv'; link.click(); URL.revokeObjectURL(url);
+});
+
+renderRegistrations(); renderCertificates();
+</script>
+</body>
+</html>
