@@ -1,0 +1,41 @@
+## Earlier Scope, Group Decisions, and AI Assistance
+
+### Features described in the earlier README
+
+An earlier README described a broader feature set, including:
+
+- Segmentation and logical `<segment, offset>` addresses translated by an MMU.
+- Demand paging with page-fault handling, valid bits, and page-table updates.
+- FIFO/LRU replacement, dirty-bit write-back, and a heavy-load thrashing demonstration.
+- Modulo-10 bib validation, QR-code generation and check-in, and A4 landscape finisher certificates.
+
+These were features described in the earlier project documentation. They are not all part of the final implementation.
+
+### Why our group simplified the scope
+
+Our group tried to synchronize QR-code functionality with the other groups, but the integration was not working reliably. We decided to focus Group 3 on collecting participant registrations and providing organized participant data to the group responsible for QR codes and runner-progress tracking.
+
+The current handoff can use the exported registration data. The other group can use that data to generate QR codes and track each runner’s progress. QR generation and QR check-in are not claimed as completed features of Group 3’s final application.
+
+### Current implementation
+
+- The Flask race desk stores runner records in SQLite and demonstrates demand paging with an in-memory LRU cache.
+- The public HTML screen supports registration, matric-number validation, a grouped registration list, search and filters, CSV export, and participation certificates.
+- The telemetry HTML screen has demo-data loading, matric-number result lookup, and a browser-based RAM-frame and LRU simulation with a reduced-memory stress test.
+- The two HTML screens keep separate in-memory data. They do not automatically synchronize with each other or with the other groups’ applications.
+
+### How AI assisted our development
+
+We used AI as a coding and documentation assistant. It helped us:
+
+- Update and organize the registration and result-lookup pages.
+- Add matric-number validation, sample runners, list filtering, and CSV export.
+- Build and explain the browser-based paging and LRU demonstration.
+- Separate public-facing content from telemetry content and add guards for screen-specific elements.
+- Update the README, AI log, and OS-mapped architecture diagram.
+
+The decision to simplify the QR integration was made by our group after we encountered synchronization problems. AI helped us document and implement the revised scope; the group remains responsible for reviewing the code and explaining its behavior.
+
+### Future improvement
+
+Before integrating with the QR and runner-tracking group, agree on a shared participant identifier and CSV column format. Then test importing a sample CSV end to end, including the offline workflow.
