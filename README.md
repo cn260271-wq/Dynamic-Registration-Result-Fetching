@@ -6,47 +6,63 @@ Course: Operating Systems — Group 3 Project
 | Name | Matric Number |
 |------|---------------|
 | [SARVENDRA REDDY A/L JAYA KUMAR] | [CN260280] |
-| [LAVANIIYASHIREE S BANNERI SELVAN] | [260491] |
+| [LAVANIIYASHIREE S BANNERI SELVAN] | [CN260491] |
 | [COURTENEY JILL BOBBY] | [CN260271] |
 | [FLORENCE A/P PALANIAPPAN] | [CN260061] |
+| [MUHAMMAD WAHSHI BIN SHAMSUL] | [CN260138] |
+
+# Community Run race desk
+
+This project contains two separate implementations: a Flask race desk backed by SQLite, and a standalone dual-screen HTML showcase for Group 3. The Flask app persists its registrations; the two showcase pages use independent, in-memory sample data.
 
 ## System Overview
 
-Community Run is a single-page web application that manages race registration, bib assignment, QR check-in, and finisher certificates — while demonstrating core operating system memory management concepts in real time.
+The Flask application in `app.py` supports event-day registration, bib assignment, runner search, finish-time updates, certificates, and CSV export. SQLite stores the runner records between restarts. Its demand-paging demonstration uses an in-memory LRU cache to model a limited set of RAM frames during profile lookups.
 
-Every registered runner is treated as a *process* whose record must be loaded into memory before it can be accessed. The simulator visualises what the OS does under the hood.
+The Group 3 showcase uses `screen1_public.html` for public registration and `screen2_telemetry.html` for the evaluator's demo-data and OS telemetry view. The screens are separate local pages; their browser memory is not shared. Screen 2 groups ten runner records into a simulated page and illustrates page hits, page faults, LRU replacement, and reduced frame capacity during the chaos test.
 
-### OS Concepts Implemented
+## Run locally
 
-*Segmentation*
-- Each bib number maps to a logical address of the form <segment, offset>, which the *MMU* translates to a physical frame address.
-- The hardware address panel displays both the logical address and its resolved physical location.
+Python 3.10 or newer is recommended.
 
-*Demand Paging*
-- Runner records are *not* loaded into RAM at startup. They reside on secondary storage (disk swap) until referenced.
-- Accessing a runner triggers a *page fault* (INT 14): the MMU traps, the kernel allocates a free frame, loads the page from disk, sets the Valid Bit = 1, and updates the page table.
-- A second access to the same runner produces a *page hit* — retrieved directly from RAM with zero disk I/O. Hit counter and hit rate update live.
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+```
 
-*Page Replacement (FIFO / LRU)*
-- Physical RAM is limited to *4 frames*. When all frames are full and a new page is referenced, the replacement policy selects a victim page and evicts it back to disk.
-- Under *LRU*, the least recently used frame is chosen as the victim. The LRU timestamp and reference bit are updated on every access.
-- An amber eviction indicator highlights the victim frame, with live updates to the page table and FIFO/LRU queue.
+Open <http://127.0.0.1:5000> in a browser on the same computer after starting `app.py`. This is a localhost-only address for your local Flask run, not a public website. The database file `community_run.db` is created beside `app.py` on first run.
 
-*Dirty Bit & Write-Back*
-- Entering a runner's finish time sets the *Dirty Bit (M = 1)* on that page.
-- If a dirty page is later evicted, the OS must flush the modified data back to disk before freeing the frame.
+## Features
 
-*Thrashing Demonstration*
-- The *Heavy Load* button automates rapid lookups across many runners, forcing continuous page faults and frame churning — the classic thrashing scenario.
+- Register runners and assign sequential bib numbers starting at 101.
+- Search by runner name or bib and filter by race category.
+- Record or update finish times and open a print-ready finisher certificate.
+- Export the roster and results as CSV.
+- Inspect simulated RAM frames, page faults, hits, and hit rate; change frame capacity and reset the simulator.
 
-*Additional Features*
-- Auto-assigned bib numbers using a *Modulo-10 check digit* for validation.
-- QR code generation for bib cards and check-in.
-- Printable A4 landscape finisher certificates.
-- CSV export of the full runner database.
+## Group 3 dual-screen showcase
 
-## How to Run
+The two showcase views are standalone HTML files. Open each directly from disk in a browser; they use no server, external resources, or internet connection.
 
-### Option 1: Live Demo (no installation)
+- `screen1_public.html` is the public race-day view. It contains participant registration, matric validation (two letters followed by six numbers), the grouped registration list, search and gender/run-category filters, CSV export, and printable participation certificates. Click **Load sample runners** to seed 100 local examples with finish results. CSV export follows the current search and filters.
+- `screen2_telemetry.html` is the evaluator view. Load 100, 250, or 500 simulated runners, look up a result by matric number, and run the reduced-RAM test. The dashboard shows RAM frame capacity and occupancy, page hits and faults, fault rate, LRU evictions, a recent fault graph, and the event log.
 
-Open the deployed site in any modern browser:
+For the live demonstration, open Screen 1 and Screen 2 on separate displays. Screen 1's **Load sample runners** button seeds 100 public-view examples. On Screen 2, select a demo size and click **Load Demo Data**, then click **Halve RAM + Run Peak Queries**, and finally **Restore RAM**. Each page runs locally and keeps its own in-memory data; reloading a page clears that page's data.
+
+Open `architecture_diagram.html` and choose **Print A3 Landscape** for the one-page Group 3 OS-mapped architecture diagram. A copy is also in `docs/architecture_diagram.html`.
+
+`community_run_registration.html` remains the original combined prototype. The Flask app described above is a separate SQLite-backed race desk.
+
+## AI Assistance Log
+
+Project changes made with AI assistance are recorded in [`AI_LOG.md`](AI_LOG.md).
+
+## Memory-management concept and scope
+
+The Flask app keeps persistent runner records in SQLite and uses an in-memory `OrderedDict` as its paging demonstration. The standalone Screen 2 uses generated browser data and groups records into pages of ten. In both cases, a miss loads a page into the simulator's limited frames; when those frames are full, LRU selects the page least recently used.
+
+These are teaching models implemented in application code. They do not control or measure the computer's actual RAM, use hardware MMU segmentation, service real CPU page-fault interrupts, or perform disk swap and dirty-page write-back. The showcase pages do not implement QR check-in or a modulo-10 bib check digit.
+
+For a real public event, run behind a production WSGI server and add appropriate authentication, backups, and deployment configuration.
